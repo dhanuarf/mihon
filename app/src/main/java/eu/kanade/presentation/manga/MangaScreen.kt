@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -62,6 +63,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaScreenModel
+import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.missingChaptersCount
@@ -335,18 +337,31 @@ private fun MangaScreenSmallImpl(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
+                val nextUnreadChapter = remember(state.chapters){
+                    state.chapters.getNextUnread(state.manga)
+                }
                 ExtendedFloatingActionButton(
                     text = {
-                        val isReading = remember(state.chapters) {
-                            state.chapters.fastAny { it.chapter.read }
+                        Column {
+                            Text(
+                                text = stringResource(
+                                    if (nextUnreadChapter != null) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                            )
+                            if (nextUnreadChapter != null) {
+                                Text(
+                                    style = MaterialTheme.typography.labelSmall,
+                                    text = stringResource(
+                                        MR.strings.display_mode_chapter,
+                                        formatChapterNumber(nextUnreadChapter.chapterNumber)
+                                    )
+                                )
+                            }
                         }
-                        Text(
-                            text = stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start),
-                        )
                     },
                     icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
                     onClick = onContinueReading,
-                    expanded = chapterListState.shouldExpandFAB(),
+                    expanded = chapterListState.shouldExpandFAB() || nextUnreadChapter != null,
                 )
             }
         },
@@ -577,20 +592,31 @@ fun MangaScreenLargeImpl(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
+                val nextUnreadChapter = remember(state.chapters){
+                    state.chapters.getNextUnread(state.manga)
+                }
                 ExtendedFloatingActionButton(
                     text = {
-                        val isReading = remember(state.chapters) {
-                            state.chapters.fastAny { it.chapter.read }
+                        Column {
+                            Text(
+                                text = stringResource(
+                                    if (nextUnreadChapter != null) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                            )
+                            if (nextUnreadChapter != null) {
+                                Text(
+                                    style = MaterialTheme.typography.labelSmall,
+                                    text = stringResource(
+                                        MR.strings.display_mode_chapter,
+                                        formatChapterNumber(nextUnreadChapter.chapterNumber)
+                                    )
+                                )
+                            }
                         }
-                        Text(
-                            text = stringResource(
-                                if (isReading) MR.strings.action_resume else MR.strings.action_start,
-                            ),
-                        )
                     },
                     icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
                     onClick = onContinueReading,
-                    expanded = chapterListState.shouldExpandFAB(),
+                    expanded = chapterListState.shouldExpandFAB() || nextUnreadChapter != null,
                 )
             }
         },
